@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCP Server Pack — GitHub insights, IPTV checks, Bangla tools, web fetch</title>
+  <meta name="description" content="Four production-ready MCP servers for Claude, Cursor, and VS Code: GitHub insights, IPTV stream checking, Bangla tools, and web fetch. Hosted, no setup." />
+  <style>
+    :root { --bg:#0f1115; --card:#171a21; --text:#e8eaf0; --muted:#9aa3b2; --border:#2a2f3d; --accent:#22c55e; --code:#0b0e13; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; line-height:1.6; }
+    .wrap { max-width:860px; margin:0 auto; padding:0 16px 48px; }
+    header { padding:36px 0 8px; }
+    h1 { margin:0 0 8px; font-size:30px; }
+    .tag { color:var(--muted); font-size:16px; margin:0 0 24px; }
+    h2 { margin-top:32px; font-size:20px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px 20px; margin-bottom:14px; }
+    .card h3 { margin:0 0 4px; font-size:17px; }
+    .card h3 code { font-size:14px; color:var(--accent); }
+    .card p { margin:6px 0; color:var(--muted); }
+    .card ul { margin:8px 0 0; padding-left:20px; color:var(--muted); }
+    pre { background:var(--code); border:1px solid var(--border); border-radius:10px; padding:14px; overflow-x:auto; font-size:13px; }
+    code { font-family:ui-monospace,Consolas,monospace; }
+    a { color:#38bdf8; }
+    .endpoint { color:var(--accent); word-break:break-all; }
+    footer { color:var(--muted); font-size:13px; text-align:center; margin-top:36px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>🔌 MCP Server Pack</h1>
+      <p class="tag">Four production-ready MCP servers. Point your AI assistant at an endpoint and it can use the tools — no install, no API keys.</p>
+    </header>
+
+    <h2>Servers</h2>
+
+    <div class="card">
+      <h3>github-insights <code>POST /api/mcp/github-insights</code></h3>
+      <p>Public GitHub data, no token needed.</p>
+      <ul>
+        <li><code>get_user_profile</code> — bio, repo count, followers, account age</li>
+        <li><code>list_repos</code> — a user's public repos with stars and language</li>
+        <li><code>get_repo_stats</code> — stars, forks, issues, license, languages</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>iptv-check <code>POST /api/mcp/iptv-check</code></h3>
+      <p>Probe streams and whole M3U playlists.</p>
+      <ul>
+        <li><code>check_stream</code> — one URL: live, dead, or unverified</li>
+        <li><code>check_playlist</code> — a full playlist: summary, per-channel results, clean M3U</li>
+      </ul>
+      <p>Only a clear server error (404/410/5xx) counts as dead. A stream the check cannot confirm is <em>unverified</em>, never auto-deleted.</p>
+    </div>
+
+    <div class="card">
+      <h3>bangla-tools <code>POST /api/mcp/bangla-tools</code></h3>
+      <p>Bangla digits and the Bangla calendar (Bangladesh official calendar, 2019 revision).</p>
+      <ul>
+        <li><code>to_bangla_digits</code> / <code>to_english_digits</code></li>
+        <li><code>bangla_date</code> — e.g. 21 February 2026 → 8 Falgun 1432</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>web-fetch <code>POST /api/mcp/web-fetch</code></h3>
+      <p>Fetch a page as readable text.</p>
+      <ul>
+        <li><code>fetch_url</code> — HTML stripped, up to 50,000 chars</li>
+      </ul>
+    </div>
+
+    <h2>Use with Claude Desktop</h2>
+    <p>Add the server you want to <code>claude_desktop_config.json</code>:</p>
+    <pre>{
+  "mcpServers": {
+    "github-insights": {
+      "url": "https://mcp-server-pack.vercel.app/api/mcp/github-insights"
+    }
+  }
+}</pre>
+    <p>Swap the name and the last path segment for any other server. Full examples are in the <a href="https://github.com/tunnabri-ops/mcp-server-pack">GitHub repo</a>, including local stdio configs for Claude Code and Cursor.</p>
+
+    <h2>Use it locally</h2>
+    <pre>git clone https://github.com/tunnabri-ops/mcp-server-pack.git
+cd mcp-server-pack
+npm install
+node servers/github-insights/index.js</pre>
+
+    <h2>Honest limits</h2>
+    <ul>
+      <li>GitHub tools use the public API without a token: 60 requests/hour per IP.</li>
+      <li>Stream checks run from the server, not your device — a link marked unverified may still play for you.</li>
+      <li>The Bangla calendar follows the 2019 Bangladesh revision; dates before 14 April 1987 can differ by a day.</li>
+    </ul>
+
+    <footer>
+      MCP Server Pack · MIT License · <a href="https://github.com/tunnabri-ops/mcp-server-pack">github.com/tunnabri-ops/mcp-server-pack</a>
+    </footer>
+  </div>
+</body>
+</html>
