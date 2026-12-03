@@ -187,6 +187,16 @@ await testServer("web-fetch", "servers/web-fetch/index.js", async (c) => {
   check("fetch_url example.com", page.status === 200 && page.text.includes("Example Domain"), page.text.slice(0, 120));
 });
 
+await testServer("trending", "servers/trending/index.js", async (c) => {
+  const today = JSON.parse(await c.callTool("get_trending_today", { per_page: 3 }));
+  check("get_trending_today returns repos", Array.isArray(today.repos) && today.repos.length > 0 && Boolean(today.repos[0].full_name), JSON.stringify(today).slice(0, 200));
+  check("get_trending_today has no NSFW repos", !today.repos.some((r) => /nsfw|uncensored/i.test(`${r.full_name} ${r.description || ""}`)));
+  const rust = JSON.parse(await c.callTool("get_trending_by_language", { language: "Rust", per_page: 2 }));
+  check("get_trending_by_language Rust", rust.language === "Rust" && Array.isArray(rust.repos));
+  const week = JSON.parse(await c.callTool("get_trending_week", { per_page: 3 }));
+  check("get_trending_week returns repos", Array.isArray(week.repos) && week.repos.length > 0 && week.window === "last 7 days");
+});
+
 console.log(`\n${passed} passed, ${failed} failed.`);
 if (failures.length) {
   console.log("Failures:", failures.join("; "));
