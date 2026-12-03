@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MCP Server Pack — GitHub insights, IPTV checks, Bangla tools, web fetch</title>
-  <meta name="description" content="Four production-ready MCP servers for Claude, Cursor, and VS Code: GitHub insights, IPTV stream checking, Bangla tools, and web fetch. Hosted, no setup." />
+  <meta name="description" content="Five production-ready MCP servers for Claude, Cursor, and VS Code: GitHub insights, IPTV stream checking, Bangla tools, web fetch, and GitHub trending. Hosted, no setup." />
   <style>
     :root { --bg:#0f1115; --card:#171a21; --text:#e8eaf0; --muted:#9aa3b2; --border:#2a2f3d; --accent:#22c55e; --code:#0b0e13; }
     * { box-sizing:border-box; }
@@ -30,7 +30,7 @@
   <div class="wrap">
     <header>
       <h1>🔌 MCP Server Pack</h1>
-      <p class="tag">Four production-ready MCP servers. Point your AI assistant at an endpoint and it can use the tools — no install, no API keys.</p>
+      <p class="tag">Five production-ready MCP servers. Point your AI assistant at an endpoint and it can use the tools — no install, no API keys.</p>
     </header>
 
     <h2>Servers</h2>
@@ -69,6 +69,16 @@
       <p>Fetch a page as readable text.</p>
       <ul>
         <li><code>fetch_url</code> — HTML stripped, up to 50,000 chars</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>trending <code>POST /api/mcp/trending</code></h3>
+      <p>What's hot on GitHub right now — most-starred new repos, NSFW-filtered.</p>
+      <ul>
+        <li><code>get_trending_today</code> — today's top new repos</li>
+        <li><code>get_trending_by_language</code> — top new repos in one language</li>
+        <li><code>get_trending_week</code> — this week's top new repos</li>
       </ul>
     </div>
 
