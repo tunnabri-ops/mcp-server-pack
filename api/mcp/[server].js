@@ -7,12 +7,14 @@ import { createServer as createGithubInsights } from "../../servers/github-insig
 import { createServer as createIptvCheck } from "../../servers/iptv-check/index.js";
 import { createServer as createBanglaTools } from "../../servers/bangla-tools/index.js";
 import { createServer as createWebFetch } from "../../servers/web-fetch/index.js";
+import { createServer as createTrending } from "../../servers/trending/index.js";
 
 const SERVERS = {
   "github-insights": createGithubInsights,
   "iptv-check": createIptvCheck,
   "bangla-tools": createBanglaTools,
   "web-fetch": createWebFetch,
+  trending: createTrending,
 };
 
 export default async function handler(req, res) {
