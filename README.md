@@ -1,6 +1,6 @@
 # 🔌 MCP Server Pack
 
-Four production-ready [MCP](https://modelcontextprotocol.io) servers in one repo. Point Claude, Cursor, or VS Code at an endpoint and your AI assistant can use the tools — no install, no API keys.
+Five production-ready [MCP](https://modelcontextprotocol.io) servers in one repo. Point Claude, Cursor, or VS Code at an endpoint and your AI assistant can use the tools — no install, no API keys.
 
 **Live demo:** https://mcp-server-pack.vercel.app
 
@@ -12,6 +12,7 @@ Four production-ready [MCP](https://modelcontextprotocol.io) servers in one repo
 | **iptv-check** | `POST /api/mcp/iptv-check` | `check_stream`, `check_playlist` |
 | **bangla-tools** | `POST /api/mcp/bangla-tools` | `to_bangla_digits`, `to_english_digits`, `bangla_date` |
 | **web-fetch** | `POST /api/mcp/web-fetch` | `fetch_url` |
+| **trending** | `POST /api/mcp/trending` | `get_trending_today`, `get_trending_by_language`, `get_trending_week` |
 
 ### github-insights
 Public GitHub data, no token needed. Profile, repo lists, and full repo stats (stars, forks, issues, license, languages).
@@ -26,6 +27,9 @@ Bangla digits both ways, and the Bangla (Bangabda) calendar — Bangladesh offic
 
 ### web-fetch
 Fetch a page as readable text (HTML stripped, up to 50,000 chars). Only `http(s)`, only text content types, 10 s timeout.
+
+### trending
+What's hot on GitHub right now: most-starred new repositories today, per language, or this week. Same public Search API and NSFW filter as [github-trending-daily](https://github.com/tunnabri-ops/github-trending-daily) — "trending" honestly means most-starred new repos, since GitHub has no official trending API.
 
 ## Use it hosted (no install)
 

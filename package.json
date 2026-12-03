@@ -12,7 +12,8 @@
     "start:github": "node servers/github-insights/index.js",
     "start:iptv": "node servers/iptv-check/index.js",
     "start:bangla": "node servers/bangla-tools/index.js",
-    "start:webfetch": "node servers/web-fetch/index.js"
+    "start:webfetch": "node servers/web-fetch/index.js",
+    "start:trending": "node servers/trending/index.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.21.0",
