@@ -42,6 +42,7 @@
         <li><code>get_user_profile</code> — bio, repo count, followers, account age</li>
         <li><code>list_repos</code> — a user's public repos with stars and language</li>
         <li><code>get_repo_stats</code> — stars, forks, issues, license, languages</li>
+        <li><code>search_repositories</code> — keyword search with optional language filter</li>
       </ul>
     </div>
 
@@ -101,7 +102,7 @@ node servers/github-insights/index.js</pre>
 
     <h2>Honest limits</h2>
     <ul>
-      <li>GitHub tools use the public API without a token: 60 requests/hour per IP.</li>
+      <li>GitHub tools use the public API without a token: 60 requests/hour per IP (repository search: 10 searches/minute).</li>
       <li>Stream checks run from the server, not your device — a link marked unverified may still play for you.</li>
       <li>The Bangla calendar follows the 2019 Bangladesh revision; dates before 14 April 1987 can differ by a day.</li>
     </ul>
