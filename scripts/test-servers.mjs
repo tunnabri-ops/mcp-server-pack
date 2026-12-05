@@ -127,6 +127,21 @@ await testServer("github-insights", "servers/github-insights/index.js", async (c
   check("list_repos returns 2 repos", Array.isArray(repos) && repos.length === 2 && Boolean(repos[0].full_name));
   const stats = JSON.parse(await c.callTool("get_repo_stats", { owner: "octocat", repo: "Spoon-Knife" }));
   check("get_repo_stats Spoon-Knife", stats.full_name === "octocat/Spoon-Knife");
+  const found = JSON.parse(await c.callTool("search_repositories", { query: "tetris", limit: 3 }));
+  check("search_repositories returns repos sorted by stars",
+    Array.isArray(found.repos) && found.repos.length > 0 && found.repos.length <= 3 &&
+    Boolean(found.repos[0].full_name) && Boolean(found.repos[0].html_url) &&
+    typeof found.repos[0].stars === "number" &&
+    (found.repos.length < 2 || found.repos[0].stars >= found.repos[1].stars),
+    JSON.stringify(found).slice(0, 200));
+  const rustFound = JSON.parse(await c.callTool("search_repositories", { query: "http server", language: "Rust", limit: 3 }));
+  check("search_repositories language filter",
+    Array.isArray(rustFound.repos) && rustFound.repos.length > 0 &&
+    rustFound.repos.every((r) => r.language === "Rust"),
+    JSON.stringify(rustFound).slice(0, 200));
+  const recent = JSON.parse(await c.callTool("search_repositories", { query: "tetris", sort: "updated", limit: 2 }));
+  check("search_repositories sort by updated",
+    Array.isArray(recent.repos) && recent.repos.length > 0 && Boolean(recent.repos[0].updated_at));
 });
 
 await testServer("iptv-check", "servers/iptv-check/index.js", async (c) => {
