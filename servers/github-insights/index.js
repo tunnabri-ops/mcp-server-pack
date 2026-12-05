@@ -1,6 +1,7 @@
 /* github-insights — public GitHub data over MCP. No token needed.
- * Uses the public REST API (unauthenticated: 60 requests/hour per IP).
- * Tools: get_user_profile, list_repos, get_repo_stats.
+ * Uses the public REST API (unauthenticated: 60 requests/hour per IP;
+ * repository search uses the Search API: 10 searches/minute).
+ * Tools: get_user_profile, list_repos, get_repo_stats, search_repositories.
  */
 import { z } from "zod";
 import { createServer as newMcpServer, text, serveStdio, isMainModule } from "../../shared/mcp.js";
@@ -11,13 +12,14 @@ const HEADERS = {
   "User-Agent": "mcp-server-pack/github-insights",
 };
 
-async function gh(path) {
+async function gh(
+  path,
+  rateLimitMessage = "GitHub rate limit reached (60 unauthenticated requests/hour). Wait a while or run with a token.",
+) {
   const res = await fetch(API + path, { headers: HEADERS });
   if (res.status === 404) throw new Error("Not found on GitHub (check the name and spelling).");
   if (res.status === 403) {
-    throw new Error(
-      "GitHub rate limit reached (60 unauthenticated requests/hour). Wait a while or run with a token.",
-    );
+    throw new Error(rateLimitMessage);
   }
   if (!res.ok) throw new Error(`GitHub API error: HTTP ${res.status}`);
   return res.json();
@@ -108,6 +110,42 @@ export function createServer() {
         topics: r.topics,
         html_url: r.html_url,
       });
+    },
+  );
+
+  server.tool(
+    "search_repositories",
+    "Search public GitHub repositories by keyword (public Search API, no token needed). Optional language filter; sort by stars or recent update.",
+    {
+      query: z.string().min(1).describe("Search keywords, e.g. 'mcp server' or 'tetris'"),
+      language: z
+        .string()
+        .min(1)
+        .optional()
+        .describe("Optional language filter, e.g. Rust, TypeScript, C++"),
+      sort: z.enum(["stars", "updated"]).default("stars").describe("Sort order"),
+      limit: z.number().int().min(1).max(10).default(10).describe("How many repos (1-10)"),
+    },
+    async ({ query, language, sort, limit }) => {
+      const parts = [query];
+      if (language) {
+        // Quote multi-word languages ("Jupyter Notebook") for GitHub's syntax.
+        parts.push(language.includes(" ") ? `language:"${language}"` : `language:${language}`);
+      }
+      const data = await gh(
+        `/search/repositories?q=${encodeURIComponent(parts.join(" "))}&sort=${sort}&order=desc&per_page=${limit}`,
+        "GitHub Search API rate limit reached (10 unauthenticated searches/minute). Wait a minute and try again.",
+      );
+      const repos = (data.items || []).map((r) => ({
+        name: r.name,
+        full_name: r.full_name,
+        description: r.description,
+        language: r.language,
+        stars: r.stargazers_count,
+        updated_at: r.updated_at,
+        html_url: r.html_url,
+      }));
+      return text({ total_count: data.total_count, count: repos.length, repos });
     },
   );
 
