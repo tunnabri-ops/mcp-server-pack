@@ -8,14 +8,14 @@ Five production-ready [MCP](https://modelcontextprotocol.io) servers in one repo
 
 | Server | Endpoint | Tools |
 |---|---|---|
-| **github-insights** | `POST /api/mcp/github-insights` | `get_user_profile`, `list_repos`, `get_repo_stats` |
+| **github-insights** | `POST /api/mcp/github-insights` | `get_user_profile`, `list_repos`, `get_repo_stats`, `search_repositories` |
 | **iptv-check** | `POST /api/mcp/iptv-check` | `check_stream`, `check_playlist` |
 | **bangla-tools** | `POST /api/mcp/bangla-tools` | `to_bangla_digits`, `to_english_digits`, `bangla_date` |
 | **web-fetch** | `POST /api/mcp/web-fetch` | `fetch_url` |
 | **trending** | `POST /api/mcp/trending` | `get_trending_today`, `get_trending_by_language`, `get_trending_week` |
 
 ### github-insights
-Public GitHub data, no token needed. Profile, repo lists, and full repo stats (stars, forks, issues, license, languages).
+Public GitHub data, no token needed. Profile, repo lists, full repo stats (stars, forks, issues, license, languages), and keyword repository search with an optional language filter.
 
 ### iptv-check
 Probe streams and whole M3U playlists. `check_playlist` parses a playlist, de-duplicates by URL, probes every stream, and returns a summary, per-channel results, and a clean M3U (live + unverified, de-duplicated, up to 200 channels per call).
@@ -70,10 +70,11 @@ The smoke test boots every server over stdio and calls every tool for real — G
 
 ```
 servers/
-  github-insights/index.js   # get_user_profile, list_repos, get_repo_stats
+  github-insights/index.js   # get_user_profile, list_repos, get_repo_stats, search_repositories
   iptv-check/index.js        # check_stream, check_playlist
   bangla-tools/index.js      # digits + Bangla calendar
   web-fetch/index.js         # fetch_url
+  trending/index.js          # get_trending_today, get_trending_by_language, get_trending_week
 shared/mcp.js                # server factory, stdio runner, Vercel HTTP handler
 api/mcp/[server].js          # Vercel serverless endpoint (Streamable HTTP, stateless)
 public/index.html            # landing page served at /
@@ -85,7 +86,7 @@ Each server module exports `createServer()` and runs over stdio when executed di
 
 ## Honest limits
 
-- **GitHub tools** use the public API without a token: 60 requests/hour per IP. Add a token if you need more (not built in — the servers are deliberately token-free).
+- **GitHub tools** use the public API without a token: 60 requests/hour per IP (repository search: 10 searches/minute). Add a token if you need more (not built in — the servers are deliberately token-free).
 - **Stream checks** run from the server, not your device — a link marked unverified may still play for you.
 - **Bangla calendar** follows the 2019 Bangladesh revision; dates before 14 April 1987 get a warning because the old calendar can differ by a day.
 - **check_playlist** handles up to 200 channels per call; split bigger playlists.
